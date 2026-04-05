@@ -25,6 +25,14 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 CORS(app)
 socketio = SocketIO(app, engineio_logger=log)
 
+@app.route('/')
+def home():
+    return render_template('main.html')
+
+@app.route('/offline')
+def show_offline():
+    return render_template("offline.html")
+
 def fetch_status():
     try:
         with open(STATUS_FILE, 'r') as file:
@@ -54,6 +62,3 @@ def table():
             socketio.emit('page_offline')
             return "Table failed to load upon retry. Returning 404.", 404, {'ContentType': 'text/text'}
 
-@app.route('/')
-def home():
-    return render_template('main.html')

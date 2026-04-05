@@ -1,0 +1,249 @@
+<!doctype html>
+
+<head>
+    <title>Site Maintenance</title>
+
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' fonts.gstatic.com cdnjs.cloudflare.com https://eldopa.cloudflareaccess.com/* https://*.sta08.org/* https://sta08.org/*; style-src 'self' maps.googleapis.com fonts.gstatic.com fonts.googleapis.com cdnjs.cloudflare.com https://cdnjs.cloudflare.com/ajax/libs/font-awesome/* 'unsafe-inline' 'unsafe-eval'; script-src 'self' cdnjs.cloudflare.com https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js maps.googleapis.com maps.gstatic.com https://dashboard.bunk3room.org 'unsafe-inline'; img-src 'self' http://www.w3.org/2000/svg maps.gstatic.com; connect-src 'self' https://eldopa.cloudflareaccess.com/* ws://192.168.3.11:5000/* http://192.168.3.11:5000/* ws://dashboard.bunk3room.org wss://dashboard.bunk3room.org dashboard.bunk3room.org https://dashboard.bunk3room.org maps.googleapis.com api.openweathermap.org">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,700" rel="stylesheet">
+    <style>
+        html,
+        body {
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            text-align: center;
+            padding: 0;
+            background: #000000;
+            color: #f10000;
+            font-family: Open Sans;
+        }
+
+        h1 {
+            font-size: 50px;
+            font-weight: 100;
+            text-align: center;
+        }
+
+        body {
+            font-family: Open Sans;
+            font-weight: 100;
+            font-size: 30px;
+            color: #fff;
+            text-align: center;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+        }
+
+        article {
+            display: block;
+            width: 700px;
+            padding: 50px;
+            margin: 0 auto;
+            padding-top: 20px;
+        }
+
+        a {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: none;
+        }
+
+        svg {
+            width: 75px;
+            margin-top: 1em;
+        }
+
+        #digitalClock {
+            position: absolute;
+            top: 25px;
+            text-align: center;
+            font-size: 60px;
+            font-family: monospace;
+            color: #ff7a0d;
+            background-color: black;
+            font-weight: bolder;
+            padding: 5px;
+        }
+
+        #temperature {
+            position: absolute;
+            font-size: 40px;
+            font-family: Arial, sans-serif;
+            top: 25px;
+            right: 8%;
+            color: white;
+            border-radius: 10%;
+            padding: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<article>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202.24 202.24">
+        <defs>
+            <style>
+                .cls-1 {
+                    fill: #fff;
+                }
+            </style>
+        </defs>
+        <title>Asset 3</title>
+        <g id="Layer_2" data-name="Layer 2">
+            <g id="Capa_1" data-name="Capa 1">
+                <path class="cls-1"
+                    d="M101.12,0A101.12,101.12,0,1,0,202.24,101.12,101.12,101.12,0,0,0,101.12,0ZM159,148.76H43.28a11.57,11.57,0,0,1-10-17.34L91.09,31.16a11.57,11.57,0,0,1,20.06,0L169,131.43a11.57,11.57,0,0,1-10,17.34Z" />
+                <path class="cls-1"
+                    d="M101.12,36.93h0L43.27,137.21H159L101.13,36.94Zm0,88.7a7.71,7.71,0,1,1,7.71-7.71A7.71,7.71,0,0,1,101.12,125.63Zm7.71-50.13a7.56,7.56,0,0,1-.11,1.3l-3.8,22.49a3.86,3.86,0,0,1-7.61,0l-3.8-22.49a8,8,0,0,1-.11-1.3,7.71,7.71,0,1,1,15.43,0Z" />
+            </g>
+        </g>
+    </svg>
+    <div>
+        <h1> Current status:</h1>
+        <p id="status" style="color:#f10000"><b>ruh roh</b></p>
+    </div>
+</article>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+<script>var socket = io({ transports: ['websocket'] });</script>
+
+<script>
+    //var socket = io.connect('http://' + document.domain + ':' + location.port);
+
+    var status = document.getElementById('status').textContent;
+    var socket = io({ transports: ['websocket'] });
+    // Make initial fetch for weather data
+    socket.on('connect', function () {
+        console.log('Connected to server via web socket');
+        // initial fetch for weather data
+        fetch('/get_weather')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                console.log('Initial weather data requested via web socket');
+            })
+            .catch(error => {
+                console.error('Error fetching initial weather data:', error);
+            });
+    });
+
+    socket.on('temperature_update', function (data) {
+        formatWeatherData(data);
+    });
+
+    async function getData() {
+        console.log("Fetching state of table...");
+        try {
+            const response = await fetch('/get_table');
+            if (!response.ok) {
+                throw new Error(`Response status: ${response.status}`);
+            }
+
+            document.getElementById('status').style.color = "green";
+            document.getElementById('status').textContent = "reloading...";
+            setTimeout(() => {
+                window.location.href = "/"
+            }, 1000);
+
+        } catch (error) {
+            return;
+        }
+    }
+
+    getData()
+    setInterval(getData, 4000);
+
+</script>
+
+<body>
+    <div id="weather-widget">
+        <div id="temperature"></div>
+    </div>
+
+    <div id="digitalClock"></div>
+
+    <script> // Weather
+        function formatWeatherData(data) {
+            console.log('Temperature update received via ws: ', data);
+            var temperatureF = Math.round(data.temp);
+            var feelsLike = Math.round(data.feelsLike);
+            document.getElementById('temperature').innerHTML = `${temperatureF}°F (${feelsLike})`;
+
+            const temperatureDiv = document.getElementById('temperature');
+            if (temperatureF < 20) {
+                temperatureDiv.style.color = '#FF26D0FF';
+            } else if (temperatureF <= 25 && temperatureF > 20) {
+                temperatureDiv.style.color = '#E347FFFF';
+            } else if (temperatureF <= 32 && temperatureF > 25) {
+                temperatureDiv.style.color = '#8431FFFF';
+            } else if (temperatureF <= 40 && temperatureF > 32) {
+                temperatureDiv.style.color = '#0042E9FF';
+            } else if (temperatureF > 40 && temperatureF < 50) {
+                temperatureDiv.style.color = '#02ACF5FF';
+            } else if (temperatureF >= 50 && temperatureF <= 55) {
+                temperatureDiv.style.color = '#02F5DB';
+            } else if (temperatureF > 55 && temperatureF <= 60) {
+                temperatureDiv.style.color = '#02F594FF';
+            } else if (temperatureF > 60 && temperatureF <= 68) {
+                temperatureDiv.style.color = '#CBF826FF';
+            } else if (temperatureF > 68 && temperatureF <= 75) {
+                temperatureDiv.style.color = '#F9F91CFF';
+            } else if (temperatureF > 75 && temperatureF <= 80) {
+                temperatureDiv.style.color = '#FFC420FF';
+            } else if (temperatureF > 80 && temperatureF < 85) {
+                temperatureDiv.style.color = '#F67A1BFF';
+            } else if (temperatureF >= 85 && temperatureF <= 90) {
+                temperatureDiv.style.color = '#E84015FF';
+            } else if (temperatureF > 90) {
+                temperatureDiv.style.color = '#BF0303FF';
+            }
+        }
+    </script>
+
+    <script> // Digital Clock
+        function updateDigitalClock() {
+            // Get the current date and time
+            var now = new Date();
+
+            // Format the time as HH:MM:SS
+            var hours = now.getHours().toString().padStart(2, '0');
+            var minutes = now.getMinutes().toString().padStart(2, '0');
+            var seconds = now.getSeconds().toString().padStart(2, '0');
+
+            // Update the content of the clock container
+            document.getElementById('digitalClock').textContent = hours + ':' + minutes + ':' + seconds;
+        }
+        // Update the clock every second
+        updateDigitalClock();
+        const clockInterval = setInterval(updateDigitalClock, 1000);
+        // Clear the interval when the page is unloaded
+        window.addEventListener('unload', () => {
+            clearInterval(clockInterval);
+        });
+
+    </script>
+
+</body>

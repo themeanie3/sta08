@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' fonts.gstatic.com cdnjs.cloudflare.com https://eldopa.cloudflareaccess.com/* https://dashboard.bunk3room.org/*; style-src 'self' maps.googleapis.com fonts.gstatic.com fonts.googleapis.com cdnjs.cloudflare.com https://cdnjs.cloudflare.com/ajax/libs/font-awesome/* 'unsafe-inline' 'unsafe-eval'; script-src 'self' https://static.cloudflareinsights.com/* cdnjs.cloudflare.com https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js maps.googleapis.com maps.gstatic.com https://dashboard.bunk3room.org 'unsafe-inline'; img-src 'self' http://www.w3.org/2000/svg maps.gstatic.com; connect-src 'self' https://eldopa.cloudflareaccess.com/* ws://192.168.3.11:5000/* http://192.168.3.11:5000/* ws://dashboard.bunk3room.org wss://dashboard.bunk3room.org dashboard.bunk3room.org https://dashboard.bunk3room.org maps.googleapis.com api.openweathermap.org">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Main Page</title>
+
+    <link rel="icon" type="image/png" href="/static/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="shortcut icon" href="/static/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Dash3Board" />
+    <link rel="manifest" href="/static/site.webmanifest" />
+
+
+    <style>
+        body {
+            background-color: black;
+            font-family: Arial, Helvetica, sans-serif;
+            zoom: 50%;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        #tableContainer {
+            padding-top: 10px;
+        }
+
+        #digitalClock {
+            position: absolute;
+            top: 10px;
+            right: 45%;
+            font-size: 80px;
+            text-align: center;
+            font-family: monospace;
+            color: #ca0000;
+            background-color: black;
+            font-weight: bolder;
+        }
+
+        .hidden {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+
+        }
+
+        .visible {
+            opacity: 1;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .highlight_red {
+            background-color: rgb(205, 1, 1);
+            font-weight: bolder;
+        }
+
+        .highlight_yellow {
+            background-color: rgb(220, 143, 0);
+            font-weight: bolder;
+        }
+
+        .highlight_green {
+            background-color: rgb(0, 164, 9);
+            font-weight: bolder;
+        }
+
+        .highlight_blue {
+            background-color: #0062d9;
+            font-weight: bolder;
+        }
+
+        #temperature {
+            position: absolute;
+            font-size: 60px;
+            font-family: Arial, sans-serif;
+            top: 25px;
+            right: 8%;
+            color: white;
+            border-radius: 10%;
+            padding: 5px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div id="weather-widget">
+        <div id="temperature"></div>
+    </div>
+
+    <div id="content">
+        <div id="digitalClock"></div>
+        <br><br><br><br><br>
+        <div id="tableContainer" class="hidden"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js" crossorigin="anonymous"></script>
+    <script>var socket = io({ transports: ['websocket'] });</script>
+    <script> // Initializaing Sockets
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('tableContainer').classList.remove('visible');
+            document.getElementById('tableContainer').classList.add('hidden');
+        });
+        // Make initial fetch for weather data
+        socket.on('connect', function () {
+            console.log('Connected to server via web socket');
+            // initial fetch for weather data
+            // formatWeatherData();
+        });
+
+        // Listen for events to switch to "/show_map" and back to normal
+        socket.on('switch_to_show_map', function (data) {
+            // Dynamically load the content of "/show_map" into the "content" element
+            // window.location.href = "/show_map/" + data;
+        });
+        socket.on('page_offline', function () {
+            document.getElementById('tableContainer').classList.remove('visible');
+            document.getElementById('tableContainer').classList.add('hidden');
+            setTimeout(() => {
+                window.location.href = "/offline"
+            }, 500);
+        });
+
+
+    </script>
+
+    <script> // Highlighting Rows
+        function highlightRowRed(row) {
+            row.classList.add('highlight_red');
+            const originalContent = row.cells[4].innerHTML;
+            const cleanedContent = originalContent.replace(/<font color="Red" size="7">/g, '<font color="White" size="7">');
+
+            // Set the cleaned content to the 5th td
+            row.cells[4].innerHTML = cleanedContent;
+
+        }
+        function highlightRowYellow(row) {
+            row.classList.add('highlight_yellow');
+            const originalContent = row.cells[4].innerHTML;
+            const cleanedContent = originalContent.replace(/<font color="Red" size="7">/g, '<font color="White" size="7">');
+
+            // Set the cleaned content to the 5th td
+            row.cells[4].innerHTML = cleanedContent;
+
+        }
+        function highlightRowGreen(row) {
+            row.classList.add('highlight_green');
+            const originalContent = row.cells[4].innerHTML;
+            const cleanedContent = originalContent.replace(/<font color="Red" size="7">/g, '<font color="White" size="7">');
+
+            // Set the cleaned content to the 5th td
+            row.cells[4].innerHTML = cleanedContent;
+
+        }
+        function highlightRowBlue(row) {
+            row.classList.add('highlight_blue');
+            const originalContent = row.cells[4].innerHTML;
+            const cleanedContent = originalContent.replace(/<font color="Red" size="7">/g, '<font color="White" size="7">');
+
+            // Set the cleaned content to the 5th td
+            row.cells[4].innerHTML = cleanedContent;
+
+        }
+    </script>
+
+    <script> // Loading Table
+        const SHORT_DESC = {
+            "FALLB": "FALL",
+            "SICKR": "SICK PERSON",
+            "SICKB": "SICK PERSON",
+            "SICK1": "SICK PERSON",
+            "MOR": "MO",
+            "MOB": "MO",
+            "MOPOLB": "MO",
+            "MOPOL1": "MO - ALS1",
+            "ELEVTRR": "ELEVATOR MALF",
+            "ALRMHOMR": "HOME FIRE ALARM",
+            "FALLR": "FALL EVAL",
+            "INJUREDR": "INJURED PERSON",
+            "INJUREDB": "INJURED PERSON",
+            "INTRFR": "IFT",
+            "INTRFB": "IFT",
+            "TB1": "TB",
+            "SVCCALR": "SERVICE CALL",
+            "ALARMAFAR": "AFA",
+            "ASLTB": "ASSAULT",
+            "ASSAULTR": "ASSAULT",
+            "FALL1": "FALL - ALS1",
+            "FALL2": "FALL - ALS2",
+            "SVCWTRR": "SVC WATER",
+            "INTRF1": "IFT - ALS1",
+            "INTRFMP1": "IFT - ALS1",
+            "SVCANMLR": "SVC - ANIMAL",
+            "SVCLIFT": "SVC - LIFT",
+            "ONEDWN32B": "ONE DOWN",
+            "ONEDWN": "ONE DOWN",
+            "ALRMAFAR": "AFA",
+            "ASSAULTB": "ASSAULT",
+            "ASSAULT1": "ASSAULT - ALS1",
+            "SHOOTA1": "SHOOTING - ALS1",
+            "SHOOTA2": "SHOOTING - ALS2",
+            "MAALS": "MUTL AID - ALS",
+            "DECLOC1": "DEC LOC - ALS1",
+            "ODINT1": "INT OD - ALS1",
+            "WIRES": "WIRES DOWN",
+            "WIRESR": "WIRES DOWN",
+            "ODINTB": "INT OD",
+            "SVCLOCKR": "SVC - LOCK",
+            "HEMMB": "HEMORRHAGE",
+            "HEMM1": "HEMORRHAGE",
+            "AGITATEPT1": "AGITATED PT",
+            "PICPED1": "PED STRUCK",
+            "HEART1": "HEART PROBLEMS",
+            "ALLERGIC1": "ALLERGIC RXN",
+            "ABDPNB": "ABD PAIN",
+            "ABDPN1": "ABD PAIN",
+            "OUTFIRER": "OUTSIDE FIRE",
+            "PICMULT1": "PIC MULT PT",
+            "PICMULT2": "PIC MULT PT - ALS2",
+            "UNKODRB": "UNK ODOR SICK",
+            "GASLEAKB": "GAS LEAK - SICK",
+            "OUTFRADA": "OUTSIDE FIRE - ADA",
+            "OUTFRADAB": "OUTSIDE FIRE - ADA"
+        };
+
+        function processRow(row, index) {
+            const calltype = row.cells[2].textContent; // Assuming "Box #" is the 6th column
+            const boxarea = row.cells[5].textContent;
+            const firstTwoDigits = boxarea.substring(0, 2);
+            const fullboxarea = boxarea.substring(0, 4);
+
+            const isBox = ["HOUSE", "HOUSET", "BLDGFIRE", "BLDGFREX", "BLDGFREXH", "BLDGFIRET", "BLDGFRHR", "BLDGFRHRT", "BLDGFRH", "BLDGFRHM", "UBOX", "UBOXHR", "BLDGFRSMT", "BLDGFRHMT", "BUILDING", "CHIMNEY", "VEHFIRPRK", "VEHFRTRH", "DECKOVER"].includes(calltype);
+            const isSquad = ["PICEXB", "VEHFRTRAP", "FLDVEHT", "PICTRAP1", "PIC1TRAP", "PIC2", "PICTRAP2", "PICTRPHM1", "PICTRPHM2", "PICTRAPF2", "PICTRFHM2", "PICTRFM2", "PICHM2", "PICMULT1", "PICMULT2", "METRO", "TRAINPED", "METRORESQP", "ENTRAP1", "ENTRAP2", "ENTRAPHM2", "TRTCOLAPS", "TRTCONFIN", "TRTTECH", "TRTTRENCH", "TRTCOLAPW", "METCRSH", "TRAINCRSH", "TRAINFIRE", "AIRFULLE", "AIRCRSHF", "AIRCRSHFW", "AIRCRSHP", "AIRFIREL"].includes(calltype);
+            const isAdaptive = ["ODORSMK", "HAZE", "SHORT", "APPLIANCE", "VEHFIRE", "VEHFIRLG", "VEHEXP", "TRAININV", "INVESTEXH", "BLDGFIRS", "GASLEAK", "GASLEAKB", "UADAPT", "BURNADA2", "OUTFRADA", "OUTFRADAB", "VEHFIREM", "BURNMPD2", "TANKLG"].includes(calltype);
+            const isEMS = ["CPR2", "CPROD2", "CPRSHOT2", "CPRSTAB2", "CPRTRAUM2", "DROWN2", "ELECTRO2", "CPRDROWN2", "PICCYCLE1", "BURN2", "FALL2", "FALLPOL2", "SHOTPOL2", "STABPOL2", "ALLERGIC2", "CHOKING2", "ODINT2", "ODPOL2", "OD2", "TB2", "TBPOL2", "CPRHEMM2", "UNCONC2", "BURNMPD2", "CPRHM2", "INJURED2", "TRAUMPOL2", "ELECTROM", "SHOTPOLM", "STABPOLM", "TRAUMPOLM", "SHOOTA1", "SHOOTA2"].includes(calltype);
+            const isBatt3 = ["08", "03", "32", "31", "08", "28"].includes(firstTwoDigits);
+            const batt3extended = ["34", "29", "22", "17"].includes(firstTwoDigits);
+            const boxIgnore = ["0306"].includes(fullboxarea);
+            const isSta08 = ["08"].includes(firstTwoDigits);
+
+            if (isBox) {
+                highlightRowRed(row);
+                return;
+
+            } else if (isSquad && (isBatt3 || batt3extended) && !boxIgnore) {
+                highlightRowGreen(row);
+                return;
+            } else if (isAdaptive && isSta08) {
+                highlightRowYellow(row);
+                return;
+
+            } else if (isEMS && isSta08) {
+                highlightRowBlue(row);
+                return;
+
+            }
+
+            if (index > 5) {
+                const fifthCellContent = row.cells[4].textContent.trim();
+                if (fifthCellContent == '') {
+                    row.remove();
+                }
+            }
+
+            if (SHORT_DESC[calltype]) {
+                row.cells[3].style.color = "white";
+                row.cells[3].style.fontSize = "47px";
+                row.cells[3].textContent = SHORT_DESC[calltype];
+            }
+        }
+
+
+        async function loadTable() {
+            try {
+                const response = await fetch('/get_table');
+                if (!response.ok) {
+                    throw new Error(`Response status / table fetch failed... ${response.status}`);
+                }
+
+                const new_table = await response.text();
+                var tableContainer = document.getElementById('tableContainer');
+                const old_table = tableContainer.innerHTML;
+
+                if (new_table) {
+                    tableContainer.innerHTML = new_table;
+                }
+
+                var table = tableContainer.querySelector('table');
+                Array.from(table.rows).forEach(processRow);
+
+            } catch (error) {
+                console.error('Initial fetch failed, retrying...', error);
+
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    const retryResponse = await fetch('/get_table');
+                    if (!retryResponse.ok) {
+                        throw new Error(`Retry Response status: ${retryResponse.status}`);
+                    }
+
+                    const new_table = await response.text();
+                    var tableContainer = document.getElementById('tableContainer');
+                    const old_table = tableContainer.innerHTML;
+                    if (new_table) {
+                        tableContainer.innerHTML = new_table;
+                    } else {
+                        throw new Error("new table not found during retry");
+                    }
+                    var table = tableContainer.querySelector('table');
+                    Array.from(table.rows).forEach(processRow);
+
+                } catch (retryError) {
+                    console.error('Error fetching table twice, going offline...', retryError);
+                }
+            }
+        }
+
+        function fadeIn() {
+            const fadeInOutDiv = document.getElementById('tableContainer');
+            fadeInOutDiv.classList.add('visible');
+            fadeInOutDiv.classList.remove('hidden');
+        }
+
+        setTimeout(fadeIn, 100);
+        loadTable();
+        setInterval(loadTable, 900);
+    </script>
+
+    <script> // Digital Clock
+        function updateDigitalClock() {
+            // Get the current date and time
+            var now = new Date();
+
+            // Format the time as HH:MM:SS
+            var hours = now.getHours().toString().padStart(2, '0');
+            var minutes = now.getMinutes().toString().padStart(2, '0');
+            var seconds = now.getSeconds().toString().padStart(2, '0');
+
+            // Update the content of the clock container
+            document.getElementById('digitalClock').textContent = hours + ':' + minutes + ':' + seconds;
+        }
+        // Update the clock every second
+        updateDigitalClock();
+        setInterval(updateDigitalClock, 1000);
+
+    </script>
+
+    <script> // Weather Data
+        function formatWeatherData() {
+            fetch('/api/temp')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Temperature update received via fetch: ', data);
+                    var temperatureF = Math.round(data.temp);
+                    var feels = Math.round(data.feels_like);
+                    document.getElementById('temperature').innerHTML = `${temperatureF}°F (${feels})`;
+
+                    const temperatureDiv = document.getElementById('temperature');
+                    if (temperatureF < 20) {
+                        temperatureDiv.style.color = '#FF26D0FF';
+                    } else if (temperatureF <= 25 && temperatureF > 20) {
+                        temperatureDiv.style.color = '#E347FFFF';
+                    } else if (temperatureF <= 32 && temperatureF > 25) {
+                        temperatureDiv.style.color = '#8431FFFF';
+                    } else if (temperatureF <= 40 && temperatureF > 32) {
+                        temperatureDiv.style.color = '#0042E9FF';
+                    } else if (temperatureF > 40 && temperatureF < 50) {
+                        temperatureDiv.style.color = '#02ACF5FF';
+                    } else if (temperatureF >= 50 && temperatureF <= 55) {
+                        temperatureDiv.style.color = '#02F5DB';
+                    } else if (temperatureF > 55 && temperatureF <= 60) {
+                        temperatureDiv.style.color = '#02F594FF';
+                    } else if (temperatureF > 60 && temperatureF <= 68) {
+                        temperatureDiv.style.color = '#CBF826FF';
+                    } else if (temperatureF > 68 && temperatureF <= 75) {
+                        temperatureDiv.style.color = '#F9F91CFF';
+                    } else if (temperatureF > 75 && temperatureF <= 80) {
+                        temperatureDiv.style.color = '#FFC420FF';
+                    } else if (temperatureF > 80 && temperatureF < 85) {
+                        temperatureDiv.style.color = '#F67A1BFF';
+                    } else if (temperatureF >= 85 && temperatureF <= 90) {
+                        temperatureDiv.style.color = '#E84015FF';
+                    } else if (temperatureF > 90) {
+                        temperatureDiv.style.color = '#BF0303FF';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching weather data:', error);
+                });
+        }
+
+        formatWeatherData();
+        setInterval(formatWeatherData, 60 * 1000); // Update q 6 min 
+    </script>
+</body>
+</html>
